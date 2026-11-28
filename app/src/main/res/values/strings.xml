@@ -1,0 +1,20 @@
+<resources>
+    <string name="app_name">ODIOPE</string>
+    <string name="app_tagline">Discover &amp; Download Files Freely</string>
+    <string name="hero_subtitle">Upload, browse and download files anywhere in the world.</string>
+    <string name="public_library">Public File Library</string>
+    <string name="admin_login">Admin Login</string>
+    <string name="search_placeholder">Search files, documents, archives…</string>
+    <string name="download_file">Download File</string>
+    <string name="file_details">File Details</string>
+    <string name="share_file">Share Link</string>
+    <string name="upload_file">Upload File</string>
+    <string name="download_manager">Downloads</string>
+    <string name="settings">Settings</string>
+    <string name="filter_all">All</string>
+    <string name="filter_documents">Documents</string>
+    <string name="filter_media">Media &amp; Audio</string>
+    <string name="filter_software">Software &amp; Tools</string>
+    <string name="filter_archives">Archives</string>
+    <string name="filter_images">Wallpapers &amp; Art</string>
+</resources>

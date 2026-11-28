@@ -1,0 +1,6 @@
+{
+  "name": "ODIOPE",
+  "description": "Discover, download, and share public files freely anywhere in the world. Features full search, category browsing, download manager, and admin portal.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
