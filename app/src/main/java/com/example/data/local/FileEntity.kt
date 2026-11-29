@@ -19,7 +19,9 @@ data class FileEntity(
     val createdAt: Long,
     val isVerified: Boolean,
     val uploader: String,
-    val previewUrl: String? = null
+    val previewUrl: String? = null,
+    val isOfflineBundled: Boolean = false,
+    val localAssetPath: String? = null
 ) {
     fun toPublicFile(): PublicFile {
         val cat = try {
@@ -40,7 +42,9 @@ data class FileEntity(
             createdAt = createdAt,
             isVerified = isVerified,
             uploader = uploader,
-            previewUrl = previewUrl
+            previewUrl = previewUrl,
+            isOfflineBundled = isOfflineBundled,
+            localAssetPath = localAssetPath
         )
     }
 
@@ -59,7 +63,9 @@ data class FileEntity(
                 createdAt = file.createdAt,
                 isVerified = file.isVerified,
                 uploader = file.uploader,
-                previewUrl = file.previewUrl
+                previewUrl = file.previewUrl,
+                isOfflineBundled = file.isOfflineBundled,
+                localAssetPath = file.localAssetPath
             )
         }
     }

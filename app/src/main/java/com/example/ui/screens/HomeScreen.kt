@@ -1,6 +1,11 @@
 package com.example.ui.screens
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
 import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
@@ -14,30 +19,30 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.CloudDownload
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Download
-import androidx.compose.material.icons.filled.FilterList
+import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.filled.SearchOff
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExtendedFloatingActionButton
-import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -45,13 +50,16 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -59,10 +67,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.app.NotificationManagerCompat
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.data.model.DownloadStatus
 import com.example.data.model.FileCategory
-import com.example.data.model.PublicFile
 import com.example.ui.MainViewModel
 import com.example.ui.components.AddFileDialog
 import com.example.ui.components.AdminPortalDialog
@@ -74,11 +86,9 @@ import com.example.ui.components.HeaderBar
 import com.example.ui.components.HeroSection
 import com.example.ui.components.SettingsDialog
 import com.example.ui.theme.OdiopeBackground
-import com.example.ui.theme.OdiopeBorder
 import com.example.ui.theme.OdiopeBorderLight
 import com.example.ui.theme.OdiopePrimary
 import com.example.ui.theme.OdiopePrimaryGlow
-import com.example.ui.theme.OdiopeSecondary
 import com.example.ui.theme.OdiopeSurface
 import com.example.ui.theme.OdiopeSurfaceVariant
 
@@ -106,6 +116,81 @@ fun HomeScreen(
     val uiToast by viewModel.uiToast.collectAsStateWithLifecycle()
 
     val snackbarHostState = remember { SnackbarHostState() }
+    val lifecycleOwner = LocalLifecycleOwner.current
+
+    fun checkNotificationGranted(): Boolean {
+        val osRuntimeGranted = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            ContextCompat.checkSelfPermission(
+                context,
+                Manifest.permission.POST_NOTIFICATIONS
+            ) == PackageManager.PERMISSION_GRANTED
+        } else {
+            true
+        }
+        return osRuntimeGranted && NotificationManagerCompat.from(context).areNotificationsEnabled()
+    }
+
+    fun checkLegacyStorageGranted(): Boolean {
+        return if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+            ContextCompat.checkSelfPermission(
+                context,
+                Manifest.permission.WRITE_EXTERNAL_STORAGE
+            ) == PackageManager.PERMISSION_GRANTED
+        } else {
+            true
+        }
+    }
+
+    var hasNotificationPermission by remember { mutableStateOf(checkNotificationGranted()) }
+    var hasLegacyStoragePermission by remember { mutableStateOf(checkLegacyStorageGranted()) }
+    var permissionBannerDismissed by rememberSaveable { mutableStateOf(false) }
+    var initialPermissionPrompted by rememberSaveable { mutableStateOf(false) }
+
+    val notificationPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        hasNotificationPermission = granted || Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU
+        if (granted) {
+            Toast.makeText(context, "Download notifications enabled", Toast.LENGTH_SHORT).show()
+        } else {
+            Toast.makeText(
+                context,
+                "Notifications denied — downloads still appear inside the Downloads Manager",
+                Toast.LENGTH_SHORT
+            ).show()
+        }
+    }
+
+    val legacyStoragePermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        hasLegacyStoragePermission = granted || Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
+        if (granted) {
+            Toast.makeText(context, "Downloads folder permission granted", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                hasNotificationPermission = checkNotificationGranted()
+                hasLegacyStoragePermission = checkLegacyStorageGranted()
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+
+    LaunchedEffect(Unit) {
+        if (!initialPermissionPrompted) {
+            initialPermissionPrompted = true
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !hasNotificationPermission) {
+                notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+            } else if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q && !hasLegacyStoragePermission) {
+                legacyStoragePermissionLauncher.launch(Manifest.permission.WRITE_EXTERNAL_STORAGE)
+            }
+        }
+    }
 
     LaunchedEffect(uiToast) {
         uiToast?.let { msg ->
@@ -118,7 +203,8 @@ fun HomeScreen(
     val categoryCounts = remember(allFiles) {
         val map = mutableMapOf<FileCategory, Int>()
         map[FileCategory.ALL] = allFiles.size
-        FileCategory.values().filter { it != FileCategory.ALL }.forEach { cat ->
+        map[FileCategory.OFFLINE] = allFiles.count { it.isOfflineBundled }
+        FileCategory.values().filter { it != FileCategory.ALL && it != FileCategory.OFFLINE }.forEach { cat ->
             map[cat] = allFiles.count { it.category == cat }
         }
         map
@@ -131,7 +217,13 @@ fun HomeScreen(
             .fillMaxSize()
             .background(OdiopeBackground),
         containerColor = OdiopeBackground,
-        snackbarHost = { SnackbarHost(snackbarHostState) },
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
+        snackbarHost = {
+            SnackbarHost(
+                hostState = snackbarHostState,
+                modifier = Modifier.navigationBarsPadding()
+            )
+        },
         topBar = {
             HeaderBar(
                 activeDownloadCount = activeDownloadingCount,
@@ -139,8 +231,7 @@ fun HomeScreen(
                 onOpenDownloads = { viewModel.setShowDownloadManagerSheet(true) },
                 onOpenUpload = { viewModel.setShowUploadDialog(true) },
                 onOpenAdmin = { viewModel.setShowAdminDialog(true) },
-                onOpenSettings = { viewModel.setShowSettingsDialog(true) },
-                modifier = Modifier.statusBarsPadding()
+                onOpenSettings = { viewModel.setShowSettingsDialog(true) }
             )
         },
         floatingActionButton = {
@@ -247,7 +338,8 @@ fun HomeScreen(
                         onSearchQueryChange = { viewModel.setSearchQuery(it) },
                         selectedSort = selectedSort,
                         onSortChange = { viewModel.setSort(it) },
-                        totalFilesCount = allFiles.size
+                        totalFilesCount = allFiles.size,
+                        offlineCount = categoryCounts[FileCategory.OFFLINE] ?: 0
                     )
                 }
 
@@ -258,6 +350,83 @@ fun HomeScreen(
                         onCategorySelect = { viewModel.setCategory(it) },
                         categoryCounts = categoryCounts
                     )
+                }
+
+                // Runtime Notification Permission prompt banner (Android 13+ when not yet granted)
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                    !hasNotificationPermission &&
+                    !permissionBannerDismissed
+                ) {
+                    item(span = { GridItemSpan(maxLineSpan) }) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp)
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(OdiopeSurface)
+                                .border(1.dp, OdiopePrimary.copy(alpha = 0.55f), RoundedCornerShape(12.dp))
+                                .padding(horizontal = 12.dp, vertical = 10.dp)
+                                .testTag("notification_permission_banner"),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.NotificationsActive,
+                                    contentDescription = null,
+                                    tint = OdiopePrimaryGlow,
+                                    modifier = Modifier.size(20.dp)
+                                )
+                                Spacer(modifier = Modifier.width(10.dp))
+                                Column {
+                                    Text(
+                                        text = "Enable Download Alerts",
+                                        style = MaterialTheme.typography.labelLarge,
+                                        color = Color.White,
+                                        fontWeight = FontWeight.SemiBold
+                                    )
+                                    Text(
+                                        text = "Get notified when public or offline files finish saving.",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                            }
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Button(
+                                onClick = {
+                                    notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                                },
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = OdiopePrimary,
+                                    contentColor = Color.White
+                                ),
+                                shape = RoundedCornerShape(8.dp),
+                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                                modifier = Modifier.testTag("banner_allow_notifications_button")
+                            ) {
+                                Text(
+                                    text = "Allow",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
+                            IconButton(
+                                onClick = { permissionBannerDismissed = true },
+                                modifier = Modifier.size(32.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Close,
+                                    contentDescription = "Dismiss notification banner",
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                            }
+                        }
+                    }
                 }
 
                 // Section Title Row
@@ -445,6 +614,39 @@ fun HomeScreen(
     if (showSettingsDialog) {
         SettingsDialog(
             isSyncing = isSyncing,
+            isOnline = viewModel.downloadHelper.isNetworkAvailable(),
+            hasNotificationPermission = hasNotificationPermission,
+            hasLegacyStoragePermission = hasLegacyStoragePermission,
+            onRequestNotificationPermission = {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                }
+            },
+            onRequestLegacyStoragePermission = {
+                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+                    legacyStoragePermissionLauncher.launch(Manifest.permission.WRITE_EXTERNAL_STORAGE)
+                }
+            },
+            onSendTestNotification = {
+                if (!checkNotificationGranted()) {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                        notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                    } else {
+                        Toast.makeText(
+                            context,
+                            "Enable notifications in App Permissions to receive download alerts",
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    }
+                } else {
+                    val sent = viewModel.downloadHelper.sendTestNotification()
+                    Toast.makeText(
+                        context,
+                        if (sent) "Notification sent! Check your status bar." else "Notifications blocked by system settings.",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
+            },
             onDismiss = { viewModel.setShowSettingsDialog(false) },
             onSyncSupabase = { url, key -> viewModel.syncFromSupabase(url, key) },
             onResetDefaults = { viewModel.resetSeedData() }

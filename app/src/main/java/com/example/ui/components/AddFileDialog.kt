@@ -1,5 +1,10 @@
 package com.example.ui.components
 
+import android.provider.OpenableColumns
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -17,6 +22,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AttachFile
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.CloudUpload
 import androidx.compose.material.icons.filled.Public
@@ -27,6 +33,7 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
@@ -35,16 +42,19 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import com.example.data.model.FileCategory
+import com.example.data.repository.DownloadHelper
 import com.example.ui.theme.OdiopeBorder
 import com.example.ui.theme.OdiopeBorderLight
 import com.example.ui.theme.OdiopePrimary
@@ -52,6 +62,12 @@ import com.example.ui.theme.OdiopePrimaryGlow
 import com.example.ui.theme.OdiopeSecondary
 import com.example.ui.theme.OdiopeSurface
 import com.example.ui.theme.OdiopeSurfaceVariant
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.File
+import java.io.FileOutputStream
+import java.util.Locale
 
 @Composable
 fun AddFileDialog(
@@ -66,6 +82,8 @@ fun AddFileDialog(
         uploader: String
     ) -> Unit
 ) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     var title by remember { mutableStateOf("") }
     var description by remember { mutableStateOf("") }
     var publicUrl by remember { mutableStateOf("") }
@@ -75,6 +93,64 @@ fun AddFileDialog(
     var uploader by remember { mutableStateOf("Public Contributor") }
     var categoryDropdownExpanded by remember { mutableStateOf(false) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
+
+    val localFilePicker = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        scope.launch {
+            try {
+                val (displayName, sizeBytes) = withContext(Dispatchers.IO) {
+                    var name = "shared_file"
+                    var size = 0L
+                    context.contentResolver.query(uri, null, null, null, null)?.use { cursor ->
+                        val nameIdx = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
+                        val sizeIdx = cursor.getColumnIndex(OpenableColumns.SIZE)
+                        if (cursor.moveToFirst()) {
+                            if (nameIdx != -1) name = cursor.getString(nameIdx) ?: name
+                            if (sizeIdx != -1) size = cursor.getLong(sizeIdx)
+                        }
+                    }
+                    val safeName = name.replace(Regex("[^a-zA-Z0-9._-]"), "_")
+                    val targetDir = File(context.filesDir, "downloads")
+                    if (!targetDir.exists()) targetDir.mkdirs()
+                    val destFile = File(targetDir, safeName)
+                    var copiedBytes = 0L
+                    context.contentResolver.openInputStream(uri)?.use { input ->
+                        FileOutputStream(destFile).use { output ->
+                            val buf = ByteArray(16 * 1024)
+                            var r: Int
+                            while (input.read(buf).also { r = it } != -1) {
+                                output.write(buf, 0, r)
+                                copiedBytes += r
+                            }
+                        }
+                    }
+                    safeName to if (size > 0) size else copiedBytes
+                }
+
+                val ext = displayName.substringAfterLast('.', "BIN").uppercase(Locale.ROOT)
+                title = displayName.substringBeforeLast('.').ifBlank { displayName }
+                extension = ext
+                fileSizeFormatted = DownloadHelper.formatBytes(sizeBytes)
+                publicUrl = "local://$displayName"
+                selectedCategory = when (ext.lowercase(Locale.ROOT)) {
+                    "png", "jpg", "jpeg", "webp" -> FileCategory.WALLPAPERS
+                    "mp3", "wav", "ogg", "mp4" -> FileCategory.MEDIA
+                    "zip", "7z", "tar", "gz" -> FileCategory.ARCHIVES
+                    "pdf", "md", "txt", "doc", "docx" -> FileCategory.DOCUMENTS
+                    else -> FileCategory.SOFTWARE
+                }
+                if (description.isBlank()) {
+                    description = "Imported from device via Android Storage Access Framework ($fileSizeFormatted)."
+                }
+                errorMessage = null
+                Toast.makeText(context, "Loaded local file: $displayName", Toast.LENGTH_SHORT).show()
+            } catch (e: Exception) {
+                errorMessage = "Could not import local file: ${e.message}"
+            }
+        }
+    }
 
     Dialog(onDismissRequest = onDismiss) {
         Surface(
@@ -181,6 +257,30 @@ fun AddFileDialog(
                     )
                 }
 
+                Spacer(modifier = Modifier.height(10.dp))
+
+                OutlinedButton(
+                    onClick = { localFilePicker.launch(arrayOf("*/*")) },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(48.dp)
+                        .testTag("pick_local_file_button"),
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = OdiopePrimaryGlow),
+                    border = BorderStroke(1.dp, OdiopeBorderLight),
+                    shape = RoundedCornerShape(10.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.AttachFile,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = "Pick File from Device (No Permission Needed)",
+                        style = MaterialTheme.typography.labelLarge
+                    )
+                }
+
                 Spacer(modifier = Modifier.height(12.dp))
 
                 // Title Input
@@ -248,7 +348,7 @@ fun AddFileDialog(
                                 onDismissRequest = { categoryDropdownExpanded = false },
                                 modifier = Modifier.background(OdiopeSurface)
                             ) {
-                                FileCategory.values().filter { it != FileCategory.ALL }.forEach { cat ->
+                                FileCategory.values().filter { it != FileCategory.ALL && it != FileCategory.OFFLINE }.forEach { cat ->
                                     DropdownMenuItem(
                                         text = { Text(cat.label, color = Color.White) },
                                         onClick = {
@@ -345,8 +445,8 @@ fun AddFileDialog(
                             errorMessage = "Please enter a file title"
                             return@Button
                         }
-                        if (publicUrl.isBlank() || !publicUrl.startsWith("http")) {
-                            errorMessage = "Please enter a valid HTTP/HTTPS download URL"
+                        if (publicUrl.isBlank() || (!publicUrl.startsWith("http") && !publicUrl.startsWith("local://"))) {
+                            errorMessage = "Please enter a valid HTTP/HTTPS URL or pick a local file"
                             return@Button
                         }
                         onSubmit(

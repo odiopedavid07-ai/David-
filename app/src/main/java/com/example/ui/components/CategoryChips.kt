@@ -22,6 +22,7 @@ import androidx.compose.material.icons.filled.Audiotrack
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.Image
+import androidx.compose.material.icons.filled.OfflinePin
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -65,6 +66,7 @@ fun CategoryChips(
 
             val icon: ImageVector = when (category) {
                 FileCategory.ALL -> Icons.Default.AllInclusive
+                FileCategory.OFFLINE -> Icons.Default.OfflinePin
                 FileCategory.SOFTWARE -> Icons.Default.Android
                 FileCategory.DOCUMENTS -> Icons.Default.Description
                 FileCategory.MEDIA -> Icons.Default.Audiotrack

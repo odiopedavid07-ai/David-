@@ -260,7 +260,7 @@ private fun ActiveDownloadCard(item: DownloadProgress) {
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Text(
-                    text = "${item.bytesDownloaded / (1024 * 1024)} MB of ${item.totalBytes / (1024 * 1024)} MB",
+                    text = "${com.example.data.repository.DownloadHelper.formatBytes(item.bytesDownloaded)} of ${com.example.data.repository.DownloadHelper.formatBytes(item.totalBytes)}",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )

@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#080d18">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>ODIOPE.COM | Free Public Downloads</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" sizes="1024x1024" href="./assets/odiope_brand_icon_hd.png">
+  <link rel="apple-touch-icon" href="./assets/odiope_brand_icon_hd.png">
+  <style>
+    :root {
+      --bg: #080d18;
+      --surface: #101a2b;
+      --surface-variant: #172338;
+      --border: #24344d;
+      --border-light: #304663;
+      --primary: #3988ff;
+      --primary-glow: #55bfff;
+      --secondary: #00e599;
+      --text: #ffffff;
+      --text-muted: #94a3b8;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Splash Screen */
+    #splashScreen {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      overflow: hidden;
+      transition: opacity 0.4s ease, visibility 0.4s ease;
+    }
+
+    #splashScreen.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .splash-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.45;
+    }
+
+    .splash-content {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .splash-logo {
+      width: 104px;
+      height: 104px;
+      border-radius: 26px;
+      border: 2px solid rgba(85, 191, 255, 0.7);
+      object-fit: cover;
+      box-shadow: 0 12px 40px rgba(57, 136, 255, 0.35);
+    }
+
+    .splash-bar {
+      width: 190px;
+      height: 4px;
+      background: var(--surface-variant);
+      border-radius: 4px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+
+    .splash-bar > div {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary), var(--primary-glow));
+      animation: splashLoad 0.9s ease forwards;
+    }
+
+    @keyframes splashLoad {
+      from { transform: translateX(-100%); }
+      to { transform: translateX(0); }
+    }
+
+    header {
+      padding: calc(14px + env(safe-area-inset-top, 0px)) 22px 14px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      object-fit: cover;
+      border: 1px solid var(--border-light);
+    }
+
+    .logo {
+      font-size: 21px;
+      font-weight: 800;
+      color: var(--primary-glow);
+    }
+
+    .logo span {
+      color: rgba(255, 255, 255, 0.8);
+      font-weight: 600;
+    }
+
+    .badge-free {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--secondary);
+      background: rgba(0, 229, 153, 0.14);
+      border: 1px solid rgba(0, 229, 153, 0.4);
+      padding: 2px 7px;
+      border-radius: 5px;
+    }
+
+    main {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 20px 20px 48px;
+      flex: 1;
+    }
+
+    .hero-card {
+      position: relative;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      margin-bottom: 16px;
+      text-align: center;
+      padding: 32px 20px;
+      background: var(--surface);
+    }
+
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.28;
+    }
+
+    .hero-inner {
+      position: relative;
+      z-index: 2;
+    }
+
+    .hero-pill {
+      display: inline-block;
+      background: rgba(23, 35, 56, 0.9);
+      border: 1px solid var(--border-light);
+      color: var(--primary-glow);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+
+    .hero-card h1 {
+      font-size: clamp(26px, 4.5vw, 40px);
+      margin: 0 0 10px;
+      line-height: 1.15;
+    }
+
+    .hero-card h1 span { color: var(--primary-glow); }
+
+    .hero-card p {
+      color: var(--text-muted);
+      margin: 0 auto 18px;
+      max-width: 560px;
+    }
+
+    .search-bar {
+      display: flex;
+      gap: 10px;
+      max-width: 720px;
+      margin: 0 auto 12px;
+      flex-wrap: wrap;
+    }
+
+    input, select, textarea {
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border-light);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+    }
+
+    .search-bar input { flex: 1; min-width: 210px; }
+
+    button, .btn {
+      padding: 11px 16px;
+      background: var(--primary);
+      color: #fff;
+      border: 0;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 14px;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-secondary {
+      background: var(--surface-variant);
+      border: 1px solid var(--border-light);
+      color: var(--primary-glow);
+    }
+
+    .categories {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 8px 0 16px;
+    }
+
+    .chip {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .chip.active {
+      background: rgba(57, 136, 255, 0.22);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 6px 0 14px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .count-pill {
+      font-size: 12px;
+      color: var(--primary-glow);
+      background: var(--surface-variant);
+      border: 1px solid var(--border-light);
+      padding: 3px 9px;
+      border-radius: 6px;
+    }
+
+    .files {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 16px;
+    }
+
+    .file {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 18px;
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .file-badges { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+
+    .cat-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: rgba(57, 136, 255, 0.16);
+      color: var(--primary-glow);
+      border: 1px solid rgba(57, 136, 255, 0.35);
+    }
+
+    .ext-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--surface-variant);
+      color: var(--text-muted);
+      border: 1px solid var(--border-light);
+    }
+
+    .offline-badge {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: rgba(0, 229, 153, 0.16);
+      color: var(--secondary);
+      border: 1px solid rgba(0, 229, 153, 0.45);
+    }
+
+    .file h3 { margin: 0; font-size: 16px; overflow-wrap: anywhere; }
+    .file p { margin: 0; font-size: 13px; color: var(--text-muted); }
+
+    .file-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .file-meta .size { color: var(--primary-glow); font-weight: 600; }
+    .file-actions { display: flex; gap: 8px; }
+    .file-actions .download { flex: 1; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 7, 14, 0.8);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 460px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--surface-variant);
+      border: 1px solid var(--primary);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      display: none;
+      z-index: 60;
+    }
+
+    .toast.show { display: block; }
+
+    footer {
+      text-align: center;
+      padding: 24px 16px calc(24px + env(safe-area-inset-bottom, 0px));
+      color: var(--text-muted);
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+
+<div id="splashScreen">
+  <img src="./assets/img_splash_bg.jpg" alt="" class="splash-bg">
+  <div class="splash-content">
+    <img src="./assets/ic_app_logo.jpg" alt="ODIOPE Logo" class="splash-logo">
+    <div class="logo" style="font-size:28px;">ODIOPE<span>.COM</span></div>
+    <div class="badge-free">OFFLINE READY &bull; NO LOGIN REQUIRED</div>
+    <div class="splash-bar"><div></div></div>
+  </div>
+</div>
+
+<header>
+  <div class="brand">
+    <img src="./assets/ic_app_logo.jpg" alt="ODIOPE" class="brand-icon">
+    <div>
+      <div class="logo">ODIOPE<span>.COM</span> <span class="badge-free">FREE</span></div>
+    </div>
+  </div>
+  <button class="btn" onclick="openShareModal()">+ Share File</button>
+</header>
+
+<main>
+  <section class="hero-card">
+    <img src="./assets/img_hero_banner.jpg" alt="" class="hero-bg">
+    <div class="hero-inner">
+      <div class="hero-pill">No Login Required &bull; Locally Bundled Offline Assets Included</div>
+      <h1>Discover &amp; Download <span>Files Freely</span></h1>
+      <p>Browse and download public files and high-resolution bundled offline packs directly with zero account or CDN dependencies.</p>
+    </div>
+  </section>
+
+  <div class="search-bar">
+    <input id="search" type="search" placeholder="Search files, APKs, books, offline assets..." oninput="renderFiles()">
+    <select id="sortSelect" onchange="renderFiles()" aria-label="Sort files">
+      <option value="recent">Newest First</option>
+      <option value="popular">Most Downloaded</option>
+      <option value="name">Name (A-Z)</option>
+    </select>
+  </div>
+
+  <div class="categories" id="categoryChips"></div>
+
+  <div class="section-header">
+    <h2>Public File Library</h2>
+    <span class="count-pill" id="fileCount">0 items</span>
+  </div>
+
+  <div class="files" id="fileList"></div>
+</main>
+
+<footer>
+  &copy; 2026 ODIOPE.COM | Free Public Downloads &bull; Bundled Offline Vault
+</footer>
+
+<div class="modal-backdrop" id="shareModal">
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <h3 style="margin:0;">Share Public File</h3>
+      <button class="btn-secondary" onclick="closeShareModal()">Close</button>
+    </div>
+    <input id="newTitle" placeholder="File Title *" required>
+    <input id="newUrl" placeholder="Public Download URL (https://...) *" required>
+    <select id="newCategory">
+      <option value="Software & APKs">Software &amp; APKs</option>
+      <option value="Documents & Books">Documents &amp; Books</option>
+      <option value="Audio & Music">Audio &amp; Music</option>
+      <option value="Images & Wallpapers">Images &amp; Wallpapers</option>
+      <option value="Archives & Tools">Archives &amp; Tools</option>
+    </select>
+    <input id="newSize" placeholder="File Size (e.g. 12.5 MB)" value="12.5 MB">
+    <textarea id="newDesc" rows="3" placeholder="Short description..."></textarea>
+    <button class="btn" onclick="addPublicFile()">Publish to Offline Storage</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const DB_NAME = "odiope_offline_db";
+  const STORE_NAME = "public_files";
+
+  const DEFAULT_FILES = [
+    {
+      id: "offline-1",
+      title: "ODIOPE Offline Starter Kit Bundle",
+      description: "Locally bundled offline archive with 3D cube artwork, HD brand icon, and developer shell guide.",
+      public_url: "./assets/odiope_offline_starter_kit.zip",
+      file_size: "2.5 MB",
+      category: "Archives & Tools",
+      extension: "ZIP",
+      offline: true,
+      downloads: 19400,
+      created_at: Date.now() - 15 * 60000
+    },
+    {
+      id: "offline-2",
+      title: "ODIOPE Midnight OLED 1440p Wallpaper",
+      description: "High-resolution atmospheric vertical OLED backdrop bundled locally for instant offline saving.",
+      public_url: "./assets/odiope_midnight_oled_wallpaper.png",
+      file_size: "3.2 MB",
+      category: "Images & Wallpapers",
+      extension: "PNG",
+      offline: true,
+      downloads: 31250,
+      created_at: Date.now() - 30 * 60000
+    },
+    {
+      id: "offline-3",
+      title: "ODIOPE Cyber Vault 1080p Banner Art",
+      description: "Glassmorphic electric cyan vault 3D artwork bundled locally with full offline support.",
+      public_url: "./assets/odiope_cyber_vault_4k.png",
+      file_size: "2.9 MB",
+      category: "Images & Wallpapers",
+      extension: "PNG",
+      offline: true,
+      downloads: 24800,
+      created_at: Date.now() - 45 * 60000
+    },
+    {
+      id: "offline-4",
+      title: "ODIOPE 3D Digital Cube Illustration",
+      description: "High-resolution emerald and cyber blue 3D archive cube PNG bundled directly in the app.",
+      public_url: "./assets/odiope_3d_cube_art.png",
+      file_size: "1.7 MB",
+      category: "Images & Wallpapers",
+      extension: "PNG",
+      offline: true,
+      downloads: 16200,
+      created_at: Date.now() - 60 * 60000
+    },
+    {
+      id: "offline-5",
+      title: "ODIOPE HD Brand App Icon (1024px)",
+      description: "Lossless 1024x1024 PNG edition of the ODIOPE neon cloud download emblem.",
+      public_url: "./assets/odiope_brand_icon_hd.png",
+      file_size: "841 KB",
+      category: "Images & Wallpapers",
+      extension: "PNG",
+      offline: true,
+      downloads: 12100,
+      created_at: Date.now() - 75 * 60000
+    },
+    {
+      id: "offline-6",
+      title: "Offline Developer & Shell Reference Guide",
+      description: "Bundled Markdown handbook covering Linux shell commands, Git workflows, and checksums.",
+      public_url: "./assets/odiope_offline_dev_handbook.md",
+      file_size: "1.3 KB",
+      category: "Documents & Books",
+      extension: "MD",
+      offline: true,
+      downloads: 27900,
+      created_at: Date.now() - 90 * 60000
+    },
+    {
+      id: "seed-1",
+      title: "Termux Android Linux Terminal v0.118",
+      description: "Android terminal emulator and Linux environment app without requiring device root.",
+      public_url: "https://github.com/termux/termux-app/releases/download/v0.118.1/termux-app_v0.118.1+github-debug_universal.apk",
+      file_size: "97.5 MB",
+      category: "Software & APKs",
+      extension: "APK",
+      offline: false,
+      downloads: 28410,
+      created_at: Date.now() - 2 * 3600000
+    },
+    {
+      id: "seed-2",
+      title: "Midnight Synth Neon - Royalty Free Audio",
+      description: "High fidelity studio chill electronic audio beat with synth pads and ambient sub-bass.",
+      public_url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3",
+      file_size: "4.2 MB",
+      category: "Audio & Music",
+      extension: "MP3",
+      offline: false,
+      downloads: 14320,
+      created_at: Date.now() - 6 * 3600000
+    },
+    {
+      id: "seed-3",
+      title: "The Linux Command Line - Official Free Book",
+      description: "Complete authoritative guide for Linux bash scripting, shell utilities, and system commands.",
+      public_url: "https://sourceforge.net/projects/linuxcommand/files/TLCL/19.01/TLCL-19.01.pdf/download",
+      file_size: "3.8 MB",
+      category: "Documents & Books",
+      extension: "PDF",
+      offline: false,
+      downloads: 42100,
+      created_at: Date.now() - 12 * 3600000
+    },
+    {
+      id: "seed-5",
+      title: "VLC Media Player Open Source v3.5.4",
+      description: "Universal cross-platform media player playing MKV, MP4, FLAC, and high bit-rate streams.",
+      public_url: "https://get.videolan.org/vlc-android/3.5.4/VLC-Android-3.5.4-arm64-v8a.apk",
+      file_size: "34.2 MB",
+      category: "Software & APKs",
+      extension: "APK",
+      offline: false,
+      downloads: 56900,
+      created_at: Date.now() - 24 * 3600000
+    },
+    {
+      id: "seed-6",
+      title: "7-Zip Portable Archiver Suite v24.09",
+      description: "Ultra high-compression ratio archiver with LZMA2 algorithms for extracting zip, tar, 7z.",
+      public_url: "https://github.com/ip7z/7zip/releases/download/24.09/7z2409-linux-x64.tar.xz",
+      file_size: "1.5 MB",
+      category: "Archives & Tools",
+      extension: "TAR.XZ",
+      offline: false,
+      downloads: 18450,
+      created_at: Date.now() - 30 * 3600000
+    }
+  ];
+
+  const CATEGORIES = [
+    "All Files",
+    "Offline Ready",
+    "Software & APKs",
+    "Documents & Books",
+    "Audio & Music",
+    "Images & Wallpapers",
+    "Archives & Tools"
+  ];
+
+  let activeCategory = "All Files";
+  let files = [...DEFAULT_FILES];
+
+  const LS_KEY = "odiope_offline_files_v2";
+
+  function saveLocalStorageFallback(list) {
+    try {
+      localStorage.setItem(LS_KEY, JSON.stringify(list));
+    } catch (_) {}
+  }
+
+  function loadLocalStorageFallback() {
+    try {
+      const raw = localStorage.getItem(LS_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function openOfflineDb() {
+    return new Promise((resolve) => {
+      if (!window.indexedDB) return resolve(null);
+      try {
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(STORE_NAME)) {
+            db.createObjectStore(STORE_NAME, { keyPath: "id" });
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => resolve(null);
+      } catch (_) {
+        resolve(null);
+      }
+    });
+  }
+
+  async function persistToIndexedDb(list) {
+    saveLocalStorageFallback(list);
+    try {
+      const db = await openOfflineDb();
+      if (!db) return;
+      const tx = db.transaction(STORE_NAME, "readwrite");
+      const store = tx.objectStore(STORE_NAME);
+      list.forEach(item => store.put(item));
+    } catch (_) {}
+  }
+
+  async function initOfflineLibrary() {
+    const cachedLs = loadLocalStorageFallback();
+    if (cachedLs && cachedLs.length > 0) {
+      const byId = new Map(DEFAULT_FILES.map(f => [f.id, f]));
+      cachedLs.forEach(f => byId.set(f.id, f));
+      files = Array.from(byId.values());
+    }
+    try {
+      const db = await openOfflineDb();
+      if (db) {
+        const tx = db.transaction(STORE_NAME, "readonly");
+        const store = tx.objectStore(STORE_NAME);
+        const req = store.getAll();
+        req.onsuccess = () => {
+          if (Array.isArray(req.result) && req.result.length > 0) {
+            const byId = new Map(DEFAULT_FILES.map(f => [f.id, f]));
+            req.result.forEach(f => byId.set(f.id, f));
+            files = Array.from(byId.values());
+            saveLocalStorageFallback(files);
+          } else {
+            persistToIndexedDb(files);
+          }
+          renderCategories();
+          renderFiles();
+        };
+        req.onerror = () => {
+          renderCategories();
+          renderFiles();
+        };
+        return;
+      }
+    } catch (_) {}
+    renderCategories();
+    renderFiles();
+  }
+
+  function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, c => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    })[c]);
+  }
+
+  function renderCategories() {
+    const container = document.getElementById("categoryChips");
+    container.innerHTML = CATEGORIES.map(cat => {
+      const activeClass = cat === activeCategory ? "active" : "";
+      return `<button class="chip ${activeClass}" onclick="selectCategory('${escapeHTML(cat)}')">${escapeHTML(cat)}</button>`;
+    }).join("");
+  }
+
+  function selectCategory(category) {
+    activeCategory = category;
+    renderCategories();
+    renderFiles();
+  }
+
+  function renderFiles() {
+    const query = document.getElementById("search").value.trim().toLowerCase();
+    const sortBy = document.getElementById("sortSelect").value;
+
+    let filtered = files.filter(file => {
+      const matchesCategory =
+        activeCategory === "All Files" ||
+        (activeCategory === "Offline Ready" && file.offline) ||
+        file.category === activeCategory;
+      const matchesQuery = !query ||
+        file.title.toLowerCase().includes(query) ||
+        (file.description || "").toLowerCase().includes(query) ||
+        (file.extension || "").toLowerCase().includes(query);
+      return matchesCategory && matchesQuery;
+    });
+
+    if (sortBy === "popular") {
+      filtered.sort((a, b) => (b.downloads || 0) - (a.downloads || 0));
+    } else if (sortBy === "name") {
+      filtered.sort((a, b) => a.title.localeCompare(b.title));
+    } else {
+      filtered.sort((a, b) => (b.created_at || 0) - (a.created_at || 0));
+    }
+
+    document.getElementById("fileCount").textContent = `${filtered.length} items`;
+
+    const listEl = document.getElementById("fileList");
+    if (filtered.length === 0) {
+      listEl.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:42px;background:var(--surface);border:1px solid var(--border);border-radius:14px;color:var(--text-muted);">No matching files found.</div>`;
+      return;
+    }
+
+    listEl.innerHTML = filtered.map(file => `
+      <article class="file">
+        <div>
+          <div class="file-badges">
+            <span class="cat-badge">${escapeHTML(file.category || "Public")}</span>
+            ${file.extension ? `<span class="ext-badge">${escapeHTML(file.extension)}</span>` : ""}
+            ${file.offline ? `<span class="offline-badge">OFFLINE</span>` : ""}
+          </div>
+          <h3 style="margin-top:10px;">${escapeHTML(file.title)}</h3>
+          <p style="margin-top:6px;">${escapeHTML(file.description || "")}</p>
+        </div>
+        <div>
+          <div class="file-meta" style="margin-bottom:10px;">
+            <span class="size">${escapeHTML(file.file_size || "Public")}</span>
+            <span>&darr; ${(file.downloads || 0).toLocaleString()} downloads</span>
+          </div>
+          <div class="file-actions">
+            <a class="btn download"
+               href="${escapeHTML(file.public_url)}"
+               download
+               ${file.offline ? "" : 'target="_blank" rel="noopener"'}
+               onclick="recordDownload('${escapeHTML(file.id)}')">
+              Download File
+            </a>
+            <button class="btn btn-secondary" onclick="copyUrl('${escapeHTML(file.public_url)}')">Copy</button>
+          </div>
+        </div>
+      </article>
+    `).join("");
+  }
+
+  function recordDownload(id) {
+    const target = files.find(f => f.id === id);
+    if (target) {
+      target.downloads = (target.downloads || 0) + 1;
+      persistToIndexedDb(files);
+      setTimeout(renderFiles, 300);
+    }
+    showToast("Starting public download...");
+  }
+
+  function copyUrl(url) {
+    const resolved = /^https?:\/\//i.test(url) ? url : new URL(url, window.location.href).href;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(resolved).then(() => showToast("Link copied!")).catch(() => fallbackCopy(resolved));
+    } else {
+      fallbackCopy(resolved);
+    }
+  }
+
+  function fallbackCopy(text) {
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      showToast("Link copied!");
+    } catch (_) {
+      showToast(text);
+    }
+  }
+
+  function openShareModal() { document.getElementById("shareModal").classList.add("open"); }
+  function closeShareModal() { document.getElementById("shareModal").classList.remove("open"); }
+
+  function addPublicFile() {
+    const title = document.getElementById("newTitle").value.trim();
+    const url = document.getElementById("newUrl").value.trim();
+    const category = document.getElementById("newCategory").value;
+    const size = document.getElementById("newSize").value.trim() || "Public";
+    const description = document.getElementById("newDesc").value.trim();
+
+    if (!title || !/^https?:\/\//i.test(url)) {
+      showToast("Enter a valid file title and http/https URL.");
+      return;
+    }
+
+    const cleanUrl = url.split("?")[0].split("#")[0];
+    const ext = cleanUrl.includes(".") ? cleanUrl.split(".").pop().toUpperCase().slice(0, 8) : "FILE";
+
+    const newFile = {
+      id: "user-" + Date.now(),
+      title,
+      description,
+      public_url: url,
+      file_size: size,
+      category,
+      extension: ext,
+      offline: false,
+      downloads: 0,
+      created_at: Date.now()
+    };
+
+    files.unshift(newFile);
+    persistToIndexedDb(files);
+    closeShareModal();
+    document.getElementById("newTitle").value = "";
+    document.getElementById("newUrl").value = "";
+    document.getElementById("newDesc").value = "";
+    renderFiles();
+    showToast("Saved to Offline Library!");
+  }
+
+  function showToast(msg) {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(window.__toastTimer);
+    window.__toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+  }
+
+  if (window.location.protocol.startsWith("http") && "serviceWorker" in navigator) {
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
+  }
+
+  function hideSplashScreen() {
+    const splash = document.getElementById("splashScreen");
+    if (splash) splash.classList.add("hidden");
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    setTimeout(hideSplashScreen, 900);
+  });
+  setTimeout(hideSplashScreen, 1200);
+
+  initOfflineLibrary();
+</script>
+
+</body>
+</html>

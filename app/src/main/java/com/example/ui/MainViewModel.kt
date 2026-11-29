@@ -57,7 +57,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         var list = files
 
         // Category filter
-        if (category != FileCategory.ALL) {
+        if (category == FileCategory.OFFLINE) {
+            list = list.filter { it.isOfflineBundled }
+        } else if (category != FileCategory.ALL) {
             list = list.filter { it.category == category }
         }
 

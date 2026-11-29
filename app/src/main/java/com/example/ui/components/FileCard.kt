@@ -136,6 +136,25 @@ fun FileCard(
                         }
                     }
 
+                    // Offline Ready pill
+                    if (file.isOfflineBundled) {
+                        Box(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(6.dp))
+                                .background(OdiopeSecondary.copy(alpha = 0.16f))
+                                .border(1.dp, OdiopeSecondary.copy(alpha = 0.45f), RoundedCornerShape(6.dp))
+                                .padding(horizontal = 6.dp, vertical = 2.dp)
+                        ) {
+                            Text(
+                                text = "OFFLINE",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = OdiopeSecondary,
+                                fontSize = 9.sp,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                    }
+
                     // Verified badge
                     if (file.isVerified) {
                         Icon(

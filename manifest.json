@@ -1,0 +1,21 @@
+{
+  "name": "ODIOPE | Free Public Downloads",
+  "short_name": "ODIOPE",
+  "description": "Discover, browse, and download public files freely with bundled offline assets.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#080d18",
+  "theme_color": "#3988ff",
+  "icons": [
+    {
+      "src": "./assets/odiope_brand_icon_hd.png",
+      "sizes": "1024x1024",
+      "type": "image/png"
+    },
+    {
+      "src": "./assets/ic_app_logo.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg"
+    }
+  ]
+}
